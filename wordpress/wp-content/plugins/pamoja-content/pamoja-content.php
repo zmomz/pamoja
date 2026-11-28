@@ -24,6 +24,7 @@ require_once PAMOJA_CONTENT_DIR . 'inc/fields.php';
 require_once PAMOJA_CONTENT_DIR . 'inc/meta-boxes.php';
 require_once PAMOJA_CONTENT_DIR . 'inc/consent.php';
 require_once PAMOJA_CONTENT_DIR . 'inc/admin.php';
+require_once PAMOJA_CONTENT_DIR . 'inc/turnstile.php';
 require_once PAMOJA_CONTENT_DIR . 'inc/inquiries.php';
 require_once PAMOJA_CONTENT_DIR . 'inc/hardening.php';
 require_once PAMOJA_CONTENT_DIR . 'inc/sitemaps.php';

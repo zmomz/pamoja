@@ -213,6 +213,37 @@
     });
   });
 
+  /* ---------- Cloudflare Turnstile (only rendered when its keys are set) ----------
+   * Its script drops the token into a hidden cf-turnstile-response field
+   * inside the form, so FormData and a normal post both carry it. A token is
+   * good for one check only, so the widget is reset after every answer.
+   */
+  function turnstileReset(form) {
+    var box = form.querySelector('.cf-turnstile');
+    if (!box || !window.turnstile) return;
+    try { window.turnstile.reset(box); } catch (err) { /* nothing to reset */ }
+  }
+
+  // The inquiry form posts normally; keep a long message from being lost to
+  // a missing check by stopping the post until the token is there.
+  (function inquiryCheck() {
+    var form = document.getElementById('inquiry-form');
+    if (!form || !form.querySelector('.cf-turnstile')) return;
+    form.addEventListener('submit', function (e) {
+      var token = form.querySelector('input[name="cf-turnstile-response"]');
+      if (token && token.value) return;
+      e.preventDefault();
+      var note = form.querySelector('.inquiry-check');
+      if (!note) {
+        note = document.createElement('p');
+        note.className = 'inquiry-error inquiry-check';
+        note.setAttribute('role', 'alert');
+        form.insertBefore(note, form.querySelector('.submit'));
+      }
+      note.textContent = form.getAttribute('data-check-msg') || 'Please complete the check and try again.';
+    });
+  })();
+
   /* ---------- "Tell me when it's announced": stay on the page ---------- */
   document.querySelectorAll('form.keep').forEach(function (form) {
     form.addEventListener('submit', function (e) {
@@ -236,6 +267,8 @@
             msg.classList.toggle('is-error', !res.ok);
           }
           form.classList.toggle('is-done', res.ok);
+          // The token was spent on this answer: get a fresh one for a retry.
+          turnstileReset(form);
         });
     });
   });

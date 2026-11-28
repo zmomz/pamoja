@@ -283,6 +283,9 @@ body.menu-open .veil, body.menu-open .menu { opacity: 1; transform: none; }
 .keep-msg:empty { display: none; }
 .keep.is-done input, .keep.is-done button { display: none; }
 .keep-msg.is-error { color: var(--karkadeh); }
+/* Cloudflare Turnstile (only when its keys are set): its own line, gone once signed up. */
+.keep .cf-turnstile { flex-basis: 100%; }
+.keep.is-done .cf-turnstile { display: none; }
 .seeds { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
 .seed { display: block; background: var(--white); border: 1px solid var(--line); border-top: 3px solid var(--river); border-radius: 18px; padding: 1.3rem; color: var(--ink); transition: transform 0.3s ease, box-shadow 0.3s ease; }
 .seed:hover { transform: translateY(-4px); box-shadow: 0 14px 28px rgba(33, 28, 23, 0.1); color: var(--ink); }

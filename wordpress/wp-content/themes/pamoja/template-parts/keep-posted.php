@@ -31,7 +31,11 @@ if ( 'sent' === $pamoja_keep ) :
 	return;
 endif;
 
-if ( 'error' === $pamoja_keep ) :
+if ( 'check' === $pamoja_keep && function_exists( 'pamoja_turnstile_message' ) ) :
+	?>
+	<p class="keep-error" role="alert"><?php echo esc_html( pamoja_turnstile_message() ); ?></p>
+	<?php
+elseif ( 'error' === $pamoja_keep || 'check' === $pamoja_keep ) :
 	?>
 	<p class="keep-error" role="alert"><?php esc_html_e( 'That didn’t go through. Please check the address and try again.', 'pamoja' ); ?></p>
 	<?php
@@ -46,5 +50,12 @@ endif;
 	<label class="visually-hidden" for="<?php echo esc_attr( $uid ); ?>"><?php pamoja_home_text( 'coming', 'keep_label' ); ?></label>
 	<input id="<?php echo esc_attr( $uid ); ?>" name="email" type="email" required autocomplete="email" placeholder="<?php echo esc_attr( pamoja_home( 'coming', 'keep_label' ) ); ?>">
 	<button type="submit"><?php pamoja_home_text( 'coming', 'keep_button' ); ?></button>
+	<?php
+	// Cloudflare Turnstile, only when its keys are set. Shown only if
+	// Cloudflare wants the visitor to click, so a row of events stays tidy.
+	if ( function_exists( 'pamoja_turnstile_widget' ) ) {
+		pamoja_turnstile_widget( array( 'appearance' => 'interaction-only' ) );
+	}
+	?>
 	<p class="keep-msg" role="status" aria-live="polite"></p>
 </form>
