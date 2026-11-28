@@ -227,19 +227,6 @@ function pamoja_handle_inquiry() {
 		wp_safe_redirect( add_query_arg( 'inquiry', 'error', $back ) );
 		exit;
 	}
-	// Cloudflare Turnstile, when its keys are set; before anything is kept.
-	if ( function_exists( 'pamoja_turnstile_verify' ) && ! pamoja_turnstile_verify() ) {
-		wp_safe_redirect(
-			add_query_arg(
-				array(
-					'inquiry' => 'error',
-					'check'   => 'human',
-				),
-				$back
-			)
-		);
-		exit;
-	}
 
 	$data   = array();
 	$errors = array();
@@ -312,11 +299,11 @@ function pamoja_handle_keep_posted() {
 
 	// The result carries the event, so the right form answers for itself on a
 	// page that shows several of them.
-	$fail = function ( string $message, string $code = 'error' ) use ( $back, $wants, $event_id ) {
+	$fail = function ( string $message ) use ( $back, $wants, $event_id ) {
 		if ( $wants ) {
 			wp_send_json( array( 'ok' => false, 'message' => $message ), 400 );
 		}
-		wp_safe_redirect( add_query_arg( array( 'keep' => $code, 'keep_event' => $event_id ), $back ) );
+		wp_safe_redirect( add_query_arg( array( 'keep' => 'error', 'keep_event' => $event_id ), $back ) );
 		exit;
 	};
 	$done = function ( string $message ) use ( $back, $wants, $event_id ) {
@@ -334,11 +321,7 @@ function pamoja_handle_keep_posted() {
 	if ( 'retry' === $gate ) {
 		$fail( __( 'That didn’t go through. Please try again in a moment.', 'pamoja' ) );
 	}
-	// Cloudflare Turnstile, when its keys are set; before anything is kept.
-	if ( function_exists( 'pamoja_turnstile_verify' ) && ! pamoja_turnstile_verify() ) {
-		$fail( pamoja_turnstile_message(), 'check' );
-	}
-	$email =isset( $_POST['email'] ) ? sanitize_email( wp_unslash( $_POST['email'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing
+	$email = isset( $_POST['email'] ) ? sanitize_email( wp_unslash( $_POST['email'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing
 	if ( ! $email || ! is_email( $email ) ) {
 		$fail( __( 'Please enter an email address we can write to.', 'pamoja' ) );
 	}

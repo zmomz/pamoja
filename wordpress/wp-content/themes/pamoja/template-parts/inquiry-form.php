@@ -15,8 +15,6 @@ if ( ! function_exists( 'pamoja_inquiry_fields' ) ) {
 
 $fields  = pamoja_inquiry_fields();
 $error   = isset( $_GET['inquiry'] ) && 'error' === $_GET['inquiry']; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-$human   = $error && function_exists( 'pamoja_turnstile_message' ) && isset( $_GET['check'] ) && 'human' === $_GET['check']; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- the Turnstile check failed.
-$checks  = function_exists( 'pamoja_turnstile_enabled' ) && pamoja_turnstile_enabled();
 $missing = isset( $_GET['missing'] ) ? explode( ',', sanitize_text_field( wp_unslash( $_GET['missing'] ) ) ) : array(); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 // After a mistake the handler hands back everything that was typed, so a long
 // answer is never lost to a mistyped address.
@@ -25,13 +23,11 @@ $resume = function_exists( 'pamoja_inquiry_resume' ) ? pamoja_inquiry_resume() :
 <div class="inquiry">
 	<div class="inquiry-note"><?php pamoja_home_html( 'contact', 'form_note' ); ?></div>
 
-	<?php if ( $human ) : ?>
-		<p class="inquiry-error" role="alert"><?php echo esc_html( pamoja_turnstile_message() ); ?></p>
-	<?php elseif ( $error ) : ?>
+	<?php if ( $error ) : ?>
 		<p class="inquiry-error" role="alert"><?php pamoja_home_text( 'contact', 'error' ); ?></p>
 	<?php endif; ?>
 
-	<form method="post" action="<?php echo esc_url( pamoja_inquiry_action_url() ); ?>" class="inquiry-form" id="inquiry-form"<?php echo $checks ? ' data-check-msg="' . esc_attr( pamoja_turnstile_message() ) . '"' : ''; ?>>
+	<form method="post" action="<?php echo esc_url( pamoja_inquiry_action_url() ); ?>" class="inquiry-form" id="inquiry-form">
 		<input type="hidden" name="action" value="pamoja_inquiry">
 		<input type="hidden" name="pamoja_t" value="<?php echo (int) time(); ?>">
 		<input type="hidden" name="pamoja_back" value="<?php echo esc_url( pamoja_current_url() . '#conversation' ); ?>">
@@ -77,11 +73,6 @@ $resume = function_exists( 'pamoja_inquiry_resume' ) ? pamoja_inquiry_resume() :
 			<?php endif; ?>
 		<?php endforeach; ?>
 
-		<?php
-		if ( $checks ) {
-			pamoja_turnstile_widget();
-		}
-		?>
 		<button class="btn submit" type="submit"><?php pamoja_home_text( 'contact', 'submit' ); ?></button>
 	</form>
 </div>
